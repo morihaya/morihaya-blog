@@ -1,0 +1,98 @@
+{{- $entries := where site.RegularPages "Section" "entry" -}}
+{{- $currentYear := .Params.archiveYear | default "" -}}
+{{- $currentMonth := .Params.archiveMonth | default "" -}}
+{{- $currentRelPermalink := .RelPermalink -}}
+
+<aside class="site-sidebar" aria-label="サブメニュー">
+  <section class="sidebar-card sidebar-profile">
+    <div class="sidebar-profile-head">
+      <div class="sidebar-avatar">
+        <img src="{{ "images/profile/morihaya.png" | relURL }}" alt="" width="44" height="44">
+      </div>
+      <div>
+        <p class="sidebar-profile-name">もりはや</p>
+        <p class="sidebar-profile-handle">@{{ site.Params.author }}</p>
+      </div>
+    </div>
+    <p class="sidebar-profile-bio">技術メモと、映画・本・音楽など趣味のきろく。</p>
+    <p class="sidebar-profile-meta">
+      <span>全 {{ len $entries }} 記事</span>
+      <span class="entry-meta-sep" aria-hidden="true">/</span>
+      <span>{{ len site.Taxonomies.categories }} カテゴリ</span>
+    </p>
+  </section>
+
+  <section class="sidebar-card">
+    <h2 class="sidebar-title">
+      {{- with site.GetPage "/archive" -}}
+      <a href="{{ .RelPermalink }}">月別アーカイブ</a>
+      {{- else -}}
+      月別アーカイブ
+      {{- end -}}
+    </h2>
+    <div class="archive-tree">
+      {{- range $idx, $yearGroup := $entries.GroupByDate "2006" }}
+      {{- $year := $yearGroup.Key -}}
+      {{- $isOpen := or (eq $idx 0) (eq $currentYear $year) -}}
+      {{- $isCurrentYear := and (eq $currentYear $year) (not $currentMonth) -}}
+      <details class="archive-year"{{ if $isOpen }} open{{ end }}>
+        <summary class="archive-year-summary">
+          <span class="archive-toggle" aria-hidden="true"></span>
+          {{- with site.GetPage (printf "/archive/%s" $year) }}
+          <a class="archive-year-link{{ if $isCurrentYear }} is-current{{ end }}" href="{{ .RelPermalink }}"{{ if $isCurrentYear }} aria-current="page"{{ end }}>{{ $year }}年</a>
+          {{- else }}
+          <span class="archive-year-link">{{ $year }}年</span>
+          {{- end }}
+          <span class="sidebar-count">{{ len $yearGroup.Pages }}</span>
+        </summary>
+        <ul class="archive-months">
+          {{- range $yearGroup.Pages.GroupByDate "01" }}
+          {{- $month := .Key -}}
+          {{- $monthLabel := strings.TrimLeft "0" $month -}}
+          {{- $monthCount := len .Pages -}}
+          {{- $isCurrentMonth := and (eq $currentYear $year) (eq $currentMonth $month) -}}
+          {{- with site.GetPage (printf "/archive/%s/%s" $year $month) }}
+          <li>
+            <a class="archive-month-link{{ if $isCurrentMonth }} is-current{{ end }}" href="{{ .RelPermalink }}"{{ if $isCurrentMonth }} aria-current="page"{{ end }}>
+              <span>{{ $monthLabel }}月</span>
+              <span class="sidebar-count">{{ $monthCount }}</span>
+            </a>
+          </li>
+          {{- end }}
+          {{- end }}
+        </ul>
+      </details>
+      {{- end }}
+    </div>
+  </section>
+
+  {{- $categories := site.Taxonomies.categories.ByCount -}}
+  {{- if $categories }}
+  <section class="sidebar-card">
+    <h2 class="sidebar-title">
+      {{- with site.GetPage "/categories" -}}
+      <a href="{{ .RelPermalink }}">カテゴリ</a>
+      {{- else -}}
+      カテゴリ
+      {{- end -}}
+    </h2>
+    {{- $maxCategories := 16 -}}
+    <ul class="sidebar-terms">
+      {{- range first $maxCategories $categories }}
+      {{- $isCurrent := eq .Page.RelPermalink $currentRelPermalink -}}
+      <li>
+        <a class="sidebar-term{{ if $isCurrent }} is-current{{ end }}" href="{{ .Page.RelPermalink }}"{{ if $isCurrent }} aria-current="page"{{ end }}>
+          <span>{{ .Page.Title }}</span>
+          <span class="sidebar-count">{{ .Count }}</span>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+    {{- if gt (len $categories) $maxCategories }}
+    {{- with site.GetPage "/categories" }}
+    <p class="sidebar-more"><a href="{{ .RelPermalink }}">すべてのカテゴリを見る（{{ len $categories }}）&rarr;</a></p>
+    {{- end }}
+    {{- end }}
+  </section>
+  {{- end }}
+</aside>

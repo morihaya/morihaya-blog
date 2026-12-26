@@ -4,11 +4,37 @@
     {{ partial "head.html" . }}
   </head>
   <body>
+    <svg class="crayon-filters" aria-hidden="true" width="0" height="0" focusable="false">
+      <defs>
+        <filter id="crayon-stroke" x="-4%" y="-12%" width="108%" height="124%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.018 0.022" numOctaves="2" seed="3" result="wobble"/>
+          <feDisplacementMap in="SourceGraphic" in2="wobble" scale="3.2" xChannelSelector="R" yChannelSelector="G" result="wobbled"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.42" numOctaves="2" seed="11" result="grain"/>
+          <feDisplacementMap in="wobbled" in2="grain" scale="1.9" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="crayon-line" x="-3%" y="-180%" width="106%" height="460%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02 0.035" numOctaves="2" seed="7" result="wobble"/>
+          <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="wobbled"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.44" numOctaves="2" seed="19" result="grain"/>
+          <feDisplacementMap in="wobbled" in2="grain" scale="1.7" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="crayon-vline" x="-180%" y="-3%" width="460%" height="106%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.035 0.02" numOctaves="2" seed="13" result="wobble"/>
+          <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="wobbled"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.44" numOctaves="2" seed="23" result="grain"/>
+          <feDisplacementMap in="wobbled" in2="grain" scale="1.7" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+      </defs>
+    </svg>
+    <div class="site-bg" aria-hidden="true"></div>
     <a class="skip-link" href="#main">本文へスキップ</a>
     {{ partial "header.html" . }}
-    <main id="main" class="container">
-      {{ block "main" . }}{{ end }}
-    </main>
+    <div class="container site-layout">
+      <main id="main" class="site-main">
+        {{ block "main" . }}{{ end }}
+      </main>
+      {{ partial "sidebar.html" . }}
+    </div>
     {{ partial "footer.html" . }}
   </body>
 </html>
