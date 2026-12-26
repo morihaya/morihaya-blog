@@ -1,0 +1,20 @@
+{{- /* 記事本文 (レンダリング済み .Content) から最初に出現する画像の URL を返す。
+       リンクカードの OGP サムネイルは除外し、コードブロック内の <img> は
+       エスケープ済み (&lt;img&gt;) なので自然にマッチしない。
+       render-image.html や img ショートコードで既に relURL 解決済みのため、
+       ここでは再適用しない。 */ -}}
+{{- $src := "" -}}
+{{- $content := replaceRE `(?s)<span class="?link-card-thumbnail"?>.*?</span>` "" (string .Content) -}}
+{{- $imgs := findRE `(?i)<img\b[^>]*>` $content 1 -}}
+{{- if $imgs -}}
+  {{- $tag := index $imgs 0 -}}
+  {{- $matches := findRESubmatch `(?i)\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s>]+))` $tag 1 -}}
+  {{- if $matches -}}
+    {{- $m := index $matches 0 -}}
+    {{- $raw := or (index $m 1) (index $m 2) (index $m 3) -}}
+    {{- if $raw -}}
+      {{- $src = htmlUnescape $raw -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $src -}}

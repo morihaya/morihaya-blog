@@ -1,0 +1,85 @@
+{{ define "main" }}
+  {{- $entries := where site.RegularPages "Section" "entry" -}}
+  {{- $year := .Params.archiveYear -}}
+  {{- $month := .Params.archiveMonth -}}
+
+  {{- if and $year $month -}}
+    {{- $key := printf "%s-%s" $year $month -}}
+    {{- $filtered := slice -}}
+    {{- range $entries.GroupByDate "2006-01" -}}
+      {{- if eq .Key $key -}}
+        {{- $filtered = .Pages -}}
+      {{- end -}}
+    {{- end -}}
+    <div class="page-header">
+      <h1 class="page-title">{{ .Title }}</h1>
+      <p class="page-lede">
+        {{ len $filtered }} 件の記事
+        {{- with site.GetPage (printf "/archive/%s" $year) }}
+        <span class="entry-meta-sep" aria-hidden="true">/</span>
+        <a href="{{ .RelPermalink }}">{{ $year }}年の一覧を見る</a>
+        {{- end }}
+      </p>
+    </div>
+    {{- if $filtered }}
+      {{ partial "entry-list.html" (dict "page" . "pages" $filtered) }}
+    {{- end }}
+
+  {{- else if $year -}}
+    {{- $filtered := slice -}}
+    {{- range $entries.GroupByDate "2006" -}}
+      {{- if eq .Key $year -}}
+        {{- $filtered = .Pages -}}
+      {{- end -}}
+    {{- end -}}
+    <div class="page-header">
+      <h1 class="page-title">{{ .Title }}</h1>
+      <p class="page-lede">{{ len $filtered }} 件の記事</p>
+    </div>
+    {{- if $filtered }}
+    <ul class="term-list archive-month-nav">
+      {{- range $filtered.GroupByDate "01" }}
+      {{- $m := .Key -}}
+      {{- $mLabel := strings.TrimLeft "0" $m -}}
+      {{- $mCount := len .Pages -}}
+      {{- with site.GetPage (printf "/archive/%s/%s" $year $m) }}
+      <li><a href="{{ .RelPermalink }}">{{ $mLabel }}月 <span class="term-count">{{ $mCount }}</span></a></li>
+      {{- end }}
+      {{- end }}
+    </ul>
+    {{ partial "entry-list.html" (dict "page" . "pages" $filtered) }}
+    {{- end }}
+
+  {{- else -}}
+    <div class="page-header">
+      <h1 class="page-title">{{ .Title }}</h1>
+      <p class="page-lede">全 {{ len $entries }} 件の記事</p>
+    </div>
+    <section class="archive-index">
+      {{- range $entries.GroupByDate "2006" }}
+      {{- $y := .Key -}}
+      {{- $yPages := .Pages -}}
+      <div class="archive-index-group">
+        <h2 class="archive-index-year">
+          {{- with site.GetPage (printf "/archive/%s" $y) -}}
+          <a href="{{ .RelPermalink }}">{{ $y }}年</a>
+          {{- else -}}
+          {{ $y }}年
+          {{- end }}
+          <span class="term-count">{{ len $yPages }}</span>
+        </h2>
+        <ul class="term-list">
+          {{- range $yPages.GroupByDate "01" }}
+          {{- $m := .Key -}}
+          {{- $mLabel := strings.TrimLeft "0" $m -}}
+          {{- $mCount := len .Pages -}}
+          {{- with site.GetPage (printf "/archive/%s/%s" $y $m) }}
+          <li><a href="{{ .RelPermalink }}">{{ $mLabel }}月 <span class="term-count">{{ $mCount }}</span></a></li>
+          {{- end }}
+          {{- end }}
+        </ul>
+      </div>
+      {{- end }}
+    </section>
+  {{- end -}}
+{{ end }}
