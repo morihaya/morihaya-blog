@@ -28,7 +28,13 @@
 <meta property="og:description" content="{{ $description | plainify | truncate 160 }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:site_name" content="{{ site.Title }}">
-{{- with .Params.images }}<meta property="og:image" content="{{ index . 0 | absURL }}">{{ end }}
+{{- /* og:image の優先順: フロントマター images > 本文の最初の画像 > プロフィール画像 */ -}}
+{{- $ogImage := "" -}}
+{{- with .Params.images }}{{ $ogImage = index . 0 }}{{ end -}}
+{{- if and (not $ogImage) .IsPage }}{{ $ogImage = partial "first-image.html" . }}{{ end -}}
+{{- if not $ogImage }}{{ $ogImage = "images/profile/morihaya.png" }}{{ end }}
+<meta property="og:image" content="{{ $ogImage | absURL }}">
+<meta name="twitter:image" content="{{ $ogImage | absURL }}">
 <meta name="twitter:card" content="summary">
 
 {{- with site.Home.OutputFormats.Get "rss" }}
